@@ -6,11 +6,11 @@
 
 typedef enum pic_format
 {
-	PIC_FORMAT_PNG = 0,
-	PIC_FORMAT_BMP = 1,
-	PIC_FORMAT_JPEG = 2,
-	PIC_FORMAT_GIF = 3,
-	PIC_FORMAT_UNKNOWN = 4
+	PIC_FORMAT_UNKNOWN = 0,
+	PIC_FORMAT_PNG = 1,
+	PIC_FORMAT_BMP = 2,
+	PIC_FORMAT_JPEG = 3,
+	PIC_FORMAT_GIF = 4,
 } pic_format;
 
 struct gif_texture{
