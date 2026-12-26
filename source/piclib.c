@@ -708,7 +708,7 @@ vita2d_texture *load_BMP_file_part(const char *filename, int x, int y, int width
 			if (bytes == 2)
 				*texture_data++ = (int)((color & 0x1F) * 255.f / 31) << 16 | (int)((color >> 5 & 0x3F) * 255.f / 63) << 8 | (int)((color >> 11 & 0x1F) * 255.f / 31) | 0xFF000000;
 			else if (bytes == 3)
-				*texture_data++ = color | 0xFF000000;
+				*texture_data++ = ((color & 0xFF) << 16) | (color & 0xFF00) | ((color >> 16) & 0xFF) | 0xFF000000;
 			else if (bytes == 4)
 				*texture_data++ = (color & 0xFF00FF00) | ((color & 0xFF) << 16) | (color >> 16 & 0xFF);
 		}
@@ -803,7 +803,7 @@ vita2d_texture *load_BMP_file_downscaled(const char *filename, int level)
 			if (bytes == 2)
 				*texture_data++ = (int)((color & 0x1F) * 255.f / 31) << 16 | (int)((color >> 5 & 0x3F) * 255.f / 63) << 8 | (int)((color >> 11 & 0x1F) * 255.f / 31) | 0xFF000000;
 			else if (bytes == 3)
-				*texture_data++ = color | 0xFF000000;
+				*texture_data++ = ((color & 0xFF) << 16) | (color & 0xFF00) | ((color >> 16) & 0xFF) | 0xFF000000;
 			else if (bytes == 4)
 				*texture_data++ = (color & 0xFF00FF00) | ((color & 0xFF) << 16) | (color >> 16 & 0xFF);
 		}
