@@ -1650,6 +1650,135 @@ pic_format get_PIC_format(const char *filename)
 	return detect_PIC_format(filename);
 }
 
+static int skip_GIF_sub_blocks(SceUID fd)
+{
+	unsigned char size;
+	while (sceIoRead(fd, &size, 1) == 1)
+	{
+		if (size == 0)
+		{
+			return 1;
+		}
+		if (sceIoLseek(fd, size, SEEK_CUR) < 0)
+		{
+			return 0;
+		}
+	}
+	return 0;
+}
+
+static int is_GIF_animated(const char *filename)
+{
+	SceUID fd = sceIoOpen(filename, SCE_O_RDONLY, 0777);
+	if (fd < 0)
+	{
+		return 0;
+	}
+	unsigned char header[13];
+	if (sceIoRead(fd, header, sizeof(header)) != sizeof(header) ||
+		(memcmp(header, "GIF87a", 6) != 0 && memcmp(header, "GIF89a", 6) != 0))
+	{
+		sceIoClose(fd);
+		return 0;
+	}
+	if (header[10] & 0x80)
+	{
+		size_t gct_size = (size_t)3 << ((header[10] & 0x07) + 1);
+		if (sceIoLseek(fd, gct_size, SEEK_CUR) < 0)
+		{
+			sceIoClose(fd);
+			return 0;
+		}
+	}
+	int frames = 0;
+	int animated = 0;
+	for (;;)
+	{
+		unsigned char introducer;
+		if (sceIoRead(fd, &introducer, 1) != 1)
+		{
+			break;
+		}
+		if (introducer == 0x3B)
+		{
+			break;
+		}
+		else if (introducer == 0x21)
+		{
+			unsigned char label;
+			if (sceIoRead(fd, &label, 1) != 1 || !skip_GIF_sub_blocks(fd))
+			{
+				break;
+			}
+		}
+		else if (introducer == 0x2C)
+		{
+			unsigned char descriptor[9];
+			if (sceIoRead(fd, descriptor, sizeof(descriptor)) != sizeof(descriptor))
+			{
+				break;
+			}
+			++frames;
+			if (frames > 1)
+			{
+				animated = 1;
+				break;
+			}
+			if (descriptor[8] & 0x80)
+			{
+				size_t lct_size = (size_t)3 << ((descriptor[8] & 0x07) + 1);
+				if (sceIoLseek(fd, lct_size, SEEK_CUR) < 0)
+				{
+					break;
+				}
+			}
+			unsigned char lzw_min_code_size;
+			if (sceIoRead(fd, &lzw_min_code_size, 1) != 1 || !skip_GIF_sub_blocks(fd))
+			{
+				break;
+			}
+		}
+		else
+		{
+			break;
+		}
+	}
+	sceIoClose(fd);
+	return animated;
+}
+
+static int is_WEBP_animated(const char *filename)
+{
+	unsigned char header[64];
+	SceUID fd = sceIoOpen(filename, SCE_O_RDONLY, 0777);
+	if (fd < 0)
+	{
+		return 0;
+	}
+	int read = sceIoRead(fd, header, sizeof(header));
+	sceIoClose(fd);
+	WebPBitstreamFeatures features;
+	if (read < 2 || WebPGetFeatures(header, read, &features) != VP8_STATUS_OK)
+	{
+		return 0;
+	}
+	return features.has_animation != 0;
+}
+
+int is_PIC_animated(const char *filename)
+{
+	pic_format format = detect_PIC_format(filename);
+	if (format == PIC_FORMAT_GIF)
+	{
+		return is_GIF_animated(filename);
+	}
+	else if (format == PIC_FORMAT_WEBP)
+	{
+		return is_WEBP_animated(filename);
+	}
+	return 0;
+}
+
 static struct anim_texture *load_GIF_animation(const char *filename)
 {
 	struct GIFHandler vita_gif_handler;

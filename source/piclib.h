@@ -27,6 +27,7 @@ vita2d_texture *load_PIC_file(const char *filename, int x, int y, int width, int
 vita2d_texture *load_PIC_file_downscaled(const char *filename, int level);
 void get_PIC_resolution(const char *filename, int *dest_width, int *dest_height);
 pic_format get_PIC_format(const char *filename);
+int is_PIC_animated(const char *filename);
 struct anim_texture* load_ANIM_file(const char *filename);
 
 #endif
