@@ -42,9 +42,14 @@ target_link_libraries(${PROJECT_NAME}
 	ScePgf_stub 
 	ScePvf_stub
 	SceCommonDialog_stub
+	SceAppMgr_stub
 	freetype 
 	png 
 	jpeg 
+	webpdemux
+	webp
+	sharpyuv
+	pthread
 	z 
 	m 
 	c
