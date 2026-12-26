@@ -270,9 +270,14 @@ GIFStatus GetFrameGIF(struct GIFObject* gif) {
                             return gif_err;
                         }
                         if (byte == 0xF9) {
-                            transparent_id = gif->bytes.data[3];
+                            uint8_t gce_packed = gif->bytes.data[0];
+                            disposal_method = (gce_packed >> 2) & 0x7;
                             gif->delay = (gif->bytes.data[1] | (gif->bytes.data[2] << 8)) * 10;
-                            disposal_method = ((gif->bytes.data[1] >> 2) & 0x7);
+                            if (gce_packed & 0x1) {
+                                transparent_id = gif->bytes.data[3];
+                            } else {
+                                transparent_id = -1;
+                            }
                             if (disposal_method == 3 && gif->fframe != NULL && gif->frame != NULL) {
                                 memcpy(gif->frame, gif->fframe, sizeof(uint32_t) * gif->width * gif->height);
                             }
