@@ -29,6 +29,7 @@ link_directories(
 add_executable(${PROJECT_NAME}
   src/main.cpp
   src/piclib/piclib.c
+  src/piclib/gif.c
 )
 
 target_link_libraries(${PROJECT_NAME}
